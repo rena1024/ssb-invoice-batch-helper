@@ -10,8 +10,7 @@
     "typecheck": "tsc --noEmit",
     "test": "vitest run",
     "test:watch": "vitest",
-    "verify": "npm run typecheck && npm run test && npm run build",
-    "poc:probe": "node poc/scripts/probe.mjs"
+    "verify": "npm run typecheck && npm run test && npm run build"
   },
   "devDependencies": {
     "@types/chrome": "^0.3.9",

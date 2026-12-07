@@ -3,5 +3,7 @@ dist/
 poc/profile/
 poc/out/
 poc/evidence/
+/docs/MANUAL-TEST.md
+/docs/reports/
 *.log
 .DS_Store
