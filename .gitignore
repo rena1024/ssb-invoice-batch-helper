@@ -1,0 +1,7 @@
+node_modules/
+dist/
+poc/profile/
+poc/out/
+poc/evidence/
+*.log
+.DS_Store

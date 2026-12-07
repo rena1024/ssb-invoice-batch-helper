@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>随申办电子票据批量下载助手</title>
+    <link rel="stylesheet" href="panel.css" />
+  </head>
+  <body>
+    <header class="topbar">
+      <div class="title">随申办电子票据批量下载助手</div>
+      <div class="status-row">
+        <span id="page-dot" class="dot"></span>
+        <span id="page-status">正在检测页面…</span>
+        <button id="btn-redetect" class="link" type="button">重新检测</button>
+      </div>
+      <nav class="invoice-entry-nav" aria-label="票据下载入口">
+        <p>登录随申办后，任选一个入口进入票据页面。</p>
+        <ul id="invoice-entry-links"></ul>
+      </nav>
+      <nav class="task-nav" aria-label="任务页面">
+        <button id="show-config" class="secondary" type="button" aria-pressed="true">任务配置</button>
+        <button id="show-results" class="secondary" type="button" aria-pressed="false">进度与结果</button>
+      </nav>
+    </header>
+
+    <main>
+      <!-- 待启动 -->
+      <section id="view-config" class="view">
+        <h2>任务配置</h2>
+        <p id="active-config" class="locked hidden"></p>
+        <fieldset id="config-fields" class="config-fields">
+
+          <label class="field">
+            <span class="label">业务类型</span>
+            <select id="sel-business"></select>
+          </label>
+
+          <fieldset class="field">
+            <legend class="label">下载范围</legend>
+            <label class="radio"><input type="radio" name="scope" value="all" checked /> 全部记录</label>
+            <label class="radio"><input type="radio" name="scope" value="date" /> 指定开票日期范围</label>
+            <label class="radio"><input type="radio" name="scope" value="current" /> 仅当前页</label>
+          </fieldset>
+
+          <div id="date-box" class="date-box hidden">
+            <label class="field">
+              <span class="label">开始日期</span>
+              <input type="date" id="input-start" />
+            </label>
+            <label class="field">
+              <span class="label">结束日期</span>
+              <input type="date" id="input-end" />
+            </label>
+            <p class="hint">包含起止日期，至少填写一项。若要下载所有日期，请选择「全部记录」。</p>
+          </div>
+          <p id="scope-preview" class="hint"></p>
+
+          <label class="field">
+            <span class="label">保存子目录</span>
+            <input type="text" id="input-folder" value="发票" placeholder="发票" />
+          </label>
+          <label class="check">
+            <input type="checkbox" id="chk-group" checked />
+            <span>按业务类型分类</span>
+          </label>
+          <p class="hint" id="path-preview"></p>
+          <label class="check">
+            <input type="checkbox" id="chk-skip-existing" aria-describedby="dedup-message" checked />
+            <span>跳过已下载且仍存在的票据</span>
+          </label>
+          <div id="dedup-notice" class="dedup-notice hidden">
+            <div role="status">
+              <strong id="dedup-title"></strong>
+              <p id="dedup-message"></p>
+            </div>
+            <div id="last-root-option" class="hidden">
+              <button id="use-last-root" class="secondary" type="button" aria-describedby="last-root">沿用上次下载根目录</button>
+              <p id="last-root"></p>
+            </div>
+          </div>
+          <label class="field">
+            <span class="label">当前浏览器下载根目录（用于去重）</span>
+            <input type="text" id="input-download-root" aria-describedby="download-root-hint" />
+          </label>
+          <p id="download-root-hint" class="hint">填写浏览器设置中显示的默认下载位置。</p>
+
+          <h2>下载前准备</h2>
+          <p class="hint">请关闭「下载前询问每个文件的保存位置」，并确认默认下载目录。在「自动下载」里允许随申办（zwdt.sh.gov.cn）下载多个文件。</p>
+          <div class="btn-row">
+            <button id="btn-settings" class="secondary" type="button">下载位置设置</button>
+            <button id="btn-automatic-downloads" class="secondary" type="button">自动下载设置</button>
+          </div>
+          <label class="check">
+            <input type="checkbox" id="chk-setup" />
+            <span>我已确认上述下载设置</span>
+          </label>
+
+          <p id="action-error" class="error hidden" role="alert"></p>
+          <p id="config-error" class="error hidden"></p>
+          <button id="btn-start" class="primary block" type="button" disabled>开始下载</button>
+        </fieldset>
+      </section>
+
+      <section id="view-start" class="view hidden" aria-labelledby="start-title">
+        <h2 id="start-title" role="status">正在启动新任务</h2>
+        <p id="start-failure" class="error hidden" role="alert"></p>
+        <div class="btn-row">
+          <button id="show-previous-task" class="secondary hidden" type="button">查看上次任务</button>
+        </div>
+      </section>
+
+      <section id="view-no-results" class="view hidden">
+        <h2>进度与结果</h2>
+        <p class="hint">暂无下载任务。</p>
+      </section>
+
+      <!-- 运行中 -->
+      <section id="view-running" class="view hidden">
+        <h2>任务配置（已锁定）</h2>
+        <p id="running-config" class="locked"></p>
+
+        <h2>页面扫描进度</h2>
+        <div class="progress-head">
+          <span id="progress-label">—</span>
+          <span id="progress-percent"></span>
+        </div>
+        <div class="progress-track"><div id="progress-bar" class="progress-bar"></div></div>
+        <p id="progress-detail" class="hint"></p>
+
+        <div class="counters">
+          <div><span class="num" id="cnt-success">0</span><span class="cap">成功</span></div>
+          <div><button class="counter-button" type="button" data-record-category="failed" aria-controls="record-details" aria-expanded="false"><span class="num" id="cnt-failed">0</span><span class="cap">失败</span></button></div>
+          <div><button class="counter-button" type="button" data-record-category="skippedDate" aria-controls="record-details" aria-expanded="false"><span class="num" id="cnt-skipped">0</span><span class="cap">日期不符</span></button></div>
+          <div><button class="counter-button" type="button" data-record-category="skippedExisting" aria-controls="record-details" aria-expanded="false"><span class="num" id="cnt-existing">0</span><span class="cap">已下载跳过</span></button></div>
+        </div>
+        <p class="hint">点击失败或跳过的数量查看票据明细。</p>
+
+        <h2>当前票据</h2>
+        <dl class="kv">
+          <dt>票据号码</dt><dd id="cur-no">—</dd>
+          <dt>开票日期</dt><dd id="cur-date">—</dd>
+          <dt>阶段</dt><dd id="cur-stage">—</dd>
+          <dt>累计耗时</dt><dd id="cur-elapsed">00:00:00</dd>
+        </dl>
+
+        <p id="control-error" class="error hidden" role="alert"></p>
+        <div class="btn-row">
+          <button id="btn-pause" class="secondary" type="button">暂停</button>
+          <button id="btn-stop" class="danger" type="button">停止</button>
+        </div>
+
+      </section>
+
+      <!-- 完成 -->
+      <section id="view-done" class="view hidden">
+        <h2 id="done-title">下载任务已完成</h2>
+        <p id="done-summary" class="hint"></p>
+        <p id="done-scope" class="hint"></p>
+        <div class="counters">
+          <div><span class="num" id="done-success">0</span><span class="cap">成功</span></div>
+          <div><button class="counter-button" type="button" data-record-category="failed" aria-controls="record-details" aria-expanded="false"><span class="num" id="done-failed">0</span><span class="cap">失败</span></button></div>
+          <div><button class="counter-button" type="button" data-record-category="skippedDate" aria-controls="record-details" aria-expanded="false"><span class="num" id="done-skipped">0</span><span class="cap">日期不符</span></button></div>
+          <div><button class="counter-button" type="button" data-record-category="skippedExisting" aria-controls="record-details" aria-expanded="false"><span class="num" id="done-existing">0</span><span class="cap">已下载跳过</span></button></div>
+        </div>
+        <p class="hint">点击失败或跳过的数量查看票据明细。</p>
+
+        <h2>文件保存位置</h2>
+        <div id="output-list" class="output-list"></div>
+        <p class="hint" id="done-note"></p>
+      </section>
+
+      <!-- 异常 -->
+      <section id="view-error" class="view hidden">
+        <h2 id="task-error-title">需要处理</h2>
+        <p id="error-text" class="error"></p>
+        <p id="resume-error" class="error hidden" role="alert"></p>
+        <div class="counters">
+          <div><span class="num" id="error-success">0</span><span class="cap">成功</span></div>
+          <div><button class="counter-button" type="button" data-record-category="failed" aria-controls="record-details" aria-expanded="false"><span class="num" id="error-failed">0</span><span class="cap">失败</span></button></div>
+          <div><button class="counter-button" type="button" data-record-category="skippedDate" aria-controls="record-details" aria-expanded="false"><span class="num" id="error-skipped">0</span><span class="cap">日期不符</span></button></div>
+          <div><button class="counter-button" type="button" data-record-category="skippedExisting" aria-controls="record-details" aria-expanded="false"><span class="num" id="error-existing">0</span><span class="cap">已下载跳过</span></button></div>
+        </div>
+        <div class="btn-row">
+          <button id="btn-resume" class="primary hidden" type="button">继续上次任务</button>
+        </div>
+      </section>
+
+      <section id="record-details" class="record-details hidden" aria-live="polite">
+        <h2 id="record-details-title"></h2>
+        <button id="btn-retry-records" class="secondary hidden" type="button">批量重新下载</button>
+        <p id="retry-existing-warning" class="hint hidden">此操作会忽略“已下载”判断；原文件仍存在时会产生副本。</p>
+        <p id="retry-records-error" class="error hidden" role="alert"></p>
+        <div id="record-details-list" class="fail-list"></div>
+      </section>
+    </main>
+
+    <script src="panel.js"></script>
+  </body>
+</html>

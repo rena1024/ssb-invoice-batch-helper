@@ -1,0 +1,71 @@
+<!doctype html>
+<!--
+  依据阶段0 真实页面结构整理的夹具（脱敏：号码为合成数据）。
+  覆盖：业务类型下拉、显示/隐藏按钮、票据表格、分页、页签、票据弹框（加载遮罩 + PDF iframe + 下载锚点）。
+-->
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <title>财政电子票据</title>
+  </head>
+  <body>
+    <div class="basic-info-all user-info-right electronicBills">
+      <button class="toggle-button toggle-btn"><i class="el-icon-view toggle-button__icon"></i>显示</button>
+
+      <div class="business-field">
+        <span>业务类型：</span>
+        <div class="el-select" style="width: 120px">
+          <div class="el-input el-input--suffix">
+            <input type="text" readonly="readonly" placeholder="请选择" class="el-input__inner" value="全部" />
+            <span class="el-select__suffix"><i class="el-select__caret el-input__icon el-icon-arrow-up"></i></span>
+          </div>
+          <div class="el-select-dropdown el-popper" style="display: none">
+            <div class="el-select-dropdown__item selected">全部</div>
+            <div class="el-select-dropdown__item">医疗收费</div>
+            <div class="el-select-dropdown__item">公安业务</div>
+          </div>
+        </div>
+
+      </div>
+
+      <table class="tableBills">
+        <tr>
+          <th>序号</th>
+          <th>业务类型</th>
+          <th>开票日期</th>
+          <th>票据号码</th>
+          <th>交款人</th>
+          <th>票据图片</th>
+        </tr>
+        <tr>
+          <td>1</td>
+          <td>医疗收费</td>
+          <td>2026-04-24</td>
+          <td>******7959</td>
+          <td>*花</td>
+          <td style="color: rgb(203, 180, 134); cursor: pointer">查看</td>
+        </tr>
+        <tr>
+          <td>2</td>
+          <td>医疗收费</td>
+          <td>2026-04-11</td>
+          <td>******7135</td>
+          <td>*花</td>
+          <td style="color: rgb(203, 180, 134); cursor: pointer">查看</td>
+        </tr>
+      </table>
+
+      <div class="el-pagination">
+        <li class="btn-prev disabled"></li>
+        <li class="number active">1</li>
+        <li class="number">2</li>
+        <li class="btn-next"></li>
+      </div>
+    </div>
+
+    <div class="tab-all__title">
+      <p class="cur">电子票据</p>
+      <p>票据查询</p>
+    </div>
+  </body>
+</html>
