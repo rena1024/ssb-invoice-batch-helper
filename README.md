@@ -4,7 +4,7 @@
 
 ## 1. 下载并安装
 
-**[下载扩展 ZIP（v0.1.0，适用于 Chrome 和 Edge）](https://raw.githubusercontent.com/rena1024/ssb-invoice-batch-helper/main/downloads/ssb-invoice-batch-helper-v0.1.0.zip)**
+**[下载扩展 ZIP（v0.1.0，适用于 Chrome 和 Edge）](https://github.com/rena1024/ssb-invoice-batch-helper/releases/download/v0.1.0/ssb-invoice-batch-helper-v0.1.0.zip)**
 
 Chrome 和 Edge 使用同一个安装包。本文截图以 Chrome 为例。
 
